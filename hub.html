@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><title>dev hub</title>
+<style>body{margin:0;background:#222;display:flex;gap:8px}iframe{border:0;background:#000}</style></head><body>
+<iframe id="panel" width="420" height="520" src="/app/src/main/assets/web/panel.html"></iframe>
+<div><iframe id="vtuber" width="640" height="360" src="/tools/test/vtuber-test.html"></iframe><br>
+<iframe id="banner" width="640" height="360" src="/app/src/main/assets/web/banner.html"></iframe></div>
+<script>
+// Имитация Kotlin-хаба для тестов в обычном браузере.
+const log = (window.__log = []);
+let mode = 'edit';
+const frames = { panel: panel, vtuber: vtuber, banner: banner };
+function send(to, obj) { const w = frames[to] && frames[to].contentWindow; if (w && w.__recv) w.__recv(JSON.stringify(obj)); }
+function png(color, label) {
+  const c = document.createElement('canvas'); c.width = 800; c.height = 450; const x = c.getContext('2d');
+  x.fillStyle = color; x.fillRect(0, 0, 800, 450); x.fillStyle = '#fff'; x.font = '60px sans-serif'; x.fillText(label, 40, 240);
+  return c.toDataURL('image/png');
+}
+let imgN = 0;
+let tabs = [{ title: '', url: '' }], active = 0;
+function browserState() { send('panel', { t: 'browser', tabs, active, url: tabs[active].url, canBack: false, canForward: false, loading: false, desktop: false, zoom: 100 }); }
+window.addEventListener('message', (e) => {
+  const d = e.data; if (!d || !d.__nb) return;
+  log.push(d);
+  if (d.kind === 'relay') { send(d.a, JSON.parse(d.b)); return; }
+  const name = d.a, arg = d.b;
+  if (name === 'ready') {
+    send(d.from, { t: 'mode', mode });
+    if (d.from === 'panel') browserState();
+    if (d.from === 'vtuber' && window.__autoModel) send('vtuber', { t: 'loadModel', url: window.__autoModel, name: 'Auto.vrm', auto: true });
+  } else if (name === 'pickVrm') send('vtuber', { t: 'loadModel', url: window.__vrmUrl || '/tools/test/fake.vrm', name: 'Anime_Teen.vrm' });
+  else if (name === 'pickImage') {
+    const p = JSON.parse(arg).purpose; imgN++;
+    const m = { t: 'imagePicked', purpose: p, url: png(['#b91c1c', '#1d4ed8', '#047857'][imgN % 3], 'IMG' + imgN), path: 'banners/t' + imgN + '.png', name: 'pic' + imgN + '.png' };
+    send(p === 'vtbg' ? 'vtuber' : 'banner', m); send('panel', m);
+  } else if (name === 'camera') send('vtuber', { t: 'camera', on: JSON.parse(arg).on });
+  else if (name === 'mode') { mode = arg; ['panel', 'vtuber', 'banner'].forEach((r) => send(r, { t: 'mode', mode })); }
+  else if (name === 'browser') {
+    const o = JSON.parse(arg);
+    if (o.action === 'go') { tabs[active] = { title: o.url, url: o.url }; }
+    if (o.action === 'newTab') { tabs.push({ title: '', url: '' }); active = tabs.length - 1; }
+    if (o.action === 'switchTab') active = o.index;
+    if (o.action === 'closeTab') { tabs.splice(o.index, 1); if (!tabs.length) tabs = [{ title: '', url: '' }]; active = Math.min(active, tabs.length - 1); }
+    browserState();
+  }
+});
+</script></body></html>

@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;height:100%}#bg,#gl{position:absolute;inset:0;width:100%;height:100%}#cam{position:absolute;width:2px;height:2px;opacity:0}#msg{position:absolute;bottom:4px;left:0;right:0;text-align:center;color:#fff;font:12px sans-serif}body.live #msg{display:none}</style>
+<script type="importmap">{"imports":{
+ "three":"./stubs/three.js","three/addons/loaders/GLTFLoader.js":"./stubs/gltf.js",
+ "@pixiv/three-vrm":"./stubs/vrm.js","@mediapipe/tasks-vision":"./stubs/mp.js"}}</script>
+</head><body>
+<div id="bg"></div><canvas id="gl"></canvas><video id="cam" playsinline muted autoplay></video><div id="msg"></div>
+<script>window.__ROLE='vtuber';</script>
+<script src="/app/src/main/assets/web/common.js"></script>
+<script type="module">import '/web-src/src/main.js';</script>
+</body></html>

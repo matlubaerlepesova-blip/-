@@ -1,0 +1,19 @@
+{
+  "name": "tiktok-mobile-studio-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Веб-часть студии: VRM (three.js + three-vrm) и трекинг лица (MediaPipe)",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/math.test.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.18",
+    "@pixiv/three-vrm": "^3.3.0",
+    "three": "~0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}
